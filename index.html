@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$PINDUODUO - BSC链最强砍一刀空投</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-1deg); }
+            75% { transform: translateX(5px) rotate(1deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes redPacketFall {
+            0% { transform: translateY(-100px) rotate(0deg) scale(1); opacity: 1; }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg) scale(0.8); opacity: 0; }
+        }
+
+        @keyframes coinSpin {
+            0% { transform: translateY(-50px) rotateY(0deg); }
+            100% { transform: translateY(100vh) rotateY(720deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px #ff0000, 0 0 40px #ff6600; }
+            50% { box-shadow: 0 0 40px #ff0000, 0 0 80px #ff6600, 0 0 100px #ffff00; }
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #e53935 0%, #ff5722 50%, #ff9800 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 红包雨容器 */
+        .rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .red-packet {
+            position: absolute;
+            font-size: 40px;
+            animation: redPacketFall 4s linear forwards;
+            filter: drop-shadow(0 0 10px rgba(255,215,0,0.8));
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .coin {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(145deg, #ffd700, #ffaa00);
+            border-radius: 50%;
+            animation: coinSpin 3s linear forwards;
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        .coin::after {
+            content: '$';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #c41e3a;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 拼多多顶部栏 */
+        .pdd-header {
+            background: linear-gradient(90deg, #e53935, #d32f2f);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .pdd-logo {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .pdd-slogan {
+            color: #ffeb3b;
+            font-size: 12px;
+            animation: blink 0.5s infinite;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            border-radius: 0 0 30px 30px;
+        }
+
+        .logo {
+            font-size: 42px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 3px 3px 0 #c41e3a, 6px 6px 0 rgba(0,0,0,0.3);
+            animation: shake 0.3s infinite, glow 1s infinite;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #fff200;
+            text-shadow: 2px 2px 0 #c41e3a;
+            animation: blink 0.8s infinite;
+        }
+
+        /* 拼多多风格卡片 */
+        .pdd-card {
+            background: #fff;
+            border-radius: 15px;
+            margin: 10px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .pdd-card-header {
+            background: linear-gradient(90deg, #ff5722, #ff9800);
+            color: #fff;
+            padding: 12px 15px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pdd-card-body {
+            padding: 15px;
+        }
+
+        /* 倒计时 */
+        .countdown-bar {
+            background: #fff3e0;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+            border: 2px dashed #ff5722;
+        }
+
+        .countdown-text {
+            color: #e53935;
+            font-size: 14px;
+        }
+
+        .countdown-time {
+            font-size: 28px;
+            font-weight: bold;
+            color: #d32f2f;
+            font-family: monospace;
+            animation: pulse 0.5s infinite;
+        }
+
+        /* 钱包按钮 */
+        .wallet-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #ff5722, #e64a19);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            animation: pulse 1s infinite, glow 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -50%; }
+            100% { left: 150%; }
+        }
+
+        .wallet-btn:active {
+            transform: scale(0.98);
+        }
+
+        .wallet-info {
+            display: none;
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .wallet-info.show {
+            display: block;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            background: #ffebee;
+            border-radius: 20px;
+            height: 35px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #e53935;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff5722, #ff9800, #ffeb3b);
+            background-size: 200% 100%;
+            animation: progressAnim 1s linear infinite;
+            border-radius: 20px;
+            transition: width 0.5s;
+            position: relative;
+        }
+
+        @keyframes progressAnim {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #c41e3a;
+            font-size: 14px;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .almost-text {
+            text-align: center;
+            color: #d32f2f;
+            font-weight: bold;
+            margin-top: 8px;
+            animation: blink 0.3s infinite;
+            font-size: 16px;
+        }
+
+        /* 任务列表 */
+        .task-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #ff5722;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .task-item.completed {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .task-left {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .task-reward {
+            color: #ff5722;
+            font-size: 12px;
+        }
+
+        .task-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #ff5722, #e64a19);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .task-btn:disabled {
+            background: #bdbdbd;
+        }
+
+        .task-btn.done {
+            background: #4caf50;
+        }
+
+        /* 帮砍板块 */
+        .help-board {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #fff8e1;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .help-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #fff;
+            border-radius: 8px;
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        /* 领取区域 */
+        .claim-section {
+            background: linear-gradient(145deg, #fff9c4, #fff59d);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid #ffd54f;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .claim-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffd54f' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .claim-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #e53935;
+            text-shadow: 2px 2px 0 #ffeb3b;
+            animation: pulse 0.5s infinite;
+        }
+
+        .claim-value {
+            color: #ff5722;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .claim-btn {
+            padding: 15px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #e53935, #c62828);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            animation: shake 0.2s infinite, glow 1s infinite;
+            margin-top: 15px;
+        }
+
+        .claim-btn:disabled {
+            background: #9e9e9e;
+            animation: none;
+        }
+
+        /* 弹窗样式 */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.show {
+            display: flex;
+        }
+
+        .popup-box {
+            background: #fff;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            overflow: hidden;
+            animation: popIn 0.3s;
+            position: relative;
+        }
+
+        .popup-header {
+            background: linear-gradient(135deg, #e53935, #ff5722);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 25px;
+            height: 25px;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .popup-title {
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .popup-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .popup-text {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .popup-highlight {
+            color: #e53935;
+            font-size: 32px;
+            font-weight: bold;
+            animation: pulse 0.5s infinite;
+        }
+
+        .popup-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #e53935, #c62828);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .popup-btn.secondary {
+            background: #9e9e9e;
+            font-size: 14px;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        .popup-tip {
+            color: #999;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* 浮动红包 */
+        .float-redpacket {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 70px;
+            height: 80px;
+            background: linear-gradient(145deg, #e53935, #c62828);
+            border-radius: 10px 10px 50% 50%;
+            cursor: pointer;
+            animation: float 1s ease-in-out infinite, glow 2s infinite;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffd54f;
+            font-weight: bold;
+            font-size: 12px;
+            box-shadow: 0 5px 20px rgba(229,57,53,0.5);
+        }
+
+        .float-redpacket::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            width: 50px;
+            height: 3px;
+            background: #ffd54f;
+        }
+
+        .float-redpacket-text {
+            margin-top: 15px;
+            font-size: 11px;
+        }
+
+        /* 跑马灯 */
+        .marquee {
+            background: #c62828;
+            color: #ffeb3b;
+            padding: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* 输入框 */
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffb74d;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .input-field:focus {
+            border-color: #ff5722;
+            outline: none;
+        }
+
+        /* 底部固定栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 10px 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bottom-info {
+            flex: 1;
+        }
+
+        .bottom-amount {
+            color: #e53935;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .bottom-tip {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .bottom-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #e53935, #c62828);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            animation: pulse 1s infinite;
+        }
+
+        .bottom-btn:disabled {
+            background: #bdbdbd;
+            animation: none;
+        }
+
+        /* 占位 */
+        .bottom-placeholder {
+            height: 80px;
+        }
+
+        /* 页面离开提示 */
+        .leave-popup {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 红包雨容器 -->
+    <div class="rain-container" id="rainContainer"></div>
+
+    <!-- 顶部栏 -->
+    <div class="pdd-header">
+        <div class="pdd-logo">$PDD</div>
+        <div class="pdd-slogan">砍一刀 暴富一辈子!</div>
+    </div>
+
+    <!-- 跑马灯 -->
+    <div class="marquee">
+        <span class="marquee-content">
+            恭喜用户 138****8888 成功提现 888,888 $PDD ! 
+            恭喜用户 159****6666 成功提现 666,666 $PDD ! 
+            恭喜用户 186****9999 成功提现 999,999 $PDD !
+            还差0.01%就能提现啦！快邀请好友帮砍！
+        </span>
+    </div>
+
+    <div class="container">
+        <!-- Logo区 -->
+        <div class="header">
+            <div class="logo">$PINDUODUO</div>
+            <div class="subtitle">BSC链最强砍一刀空投</div>
+        </div>
+
+        <!-- 倒计时 -->
+        <div class="countdown-bar" onclick="clickCountdown()">
+            <div class="countdown-text">空投活动倒计时</div>
+            <div class="countdown-time" id="countdown">23:59:59</div>
+            <div class="countdown-text" style="color:#ff5722;">过期后将无法领取!</div>
+        </div>
+
+        <!-- 钱包连接 -->
+        <div class="pdd-card">
+            <div class="pdd-card-header">
+                <span>连接钱包领空投</span>
+                <span style="font-size:12px;color:#ffeb3b;">限时免Gas</span>
+            </div>
+            <div class="pdd-card-body">
+                <button class="wallet-btn" id="connectBtn" onclick="showWalletOptions()">
+                    立即连接钱包
+                </button>
+                <div id="walletOptions" style="display:none;margin-top:10px;">
+                    <button class="wallet-btn" style="background:linear-gradient(145deg,#000,#333);margin-bottom:8px;" onclick="connectWallet('okx')">
+                        OKX 钱包
+                    </button>
+                    <button class="wallet-btn" style="background:linear-gradient(145deg,#f6851b,#e2761b);" onclick="connectWallet('metamask')">
+                        MetaMask 钱包
+                    </button>
+                    <button class="wallet-btn" style="background:linear-gradient(145deg,#3375bb,#2b5a9e);margin-top:8px;" onclick="connectWallet('any')">
+                        其他钱包
+                    </button>
+                </div>
+                <div class="wallet-info" id="walletInfo">
+                    <div style="color:#4caf50;font-weight:bold;">钱包已连接</div>
+                    <div id="walletAddress" style="font-size:12px;color:#666;word-break:break-all;margin-top:5px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 进度 -->
+        <div class="pdd-card">
+            <div class="pdd-card-header">
+                <span>空投进度</span>
+                <span style="font-size:12px;color:#ffeb3b;">再砍一刀就能提现!</span>
+            </div>
+            <div class="pdd-card-body">
+                <div class="progress-container" onclick="clickProgress()">
+                    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+                <div class="almost-text" id="almostText" style="display:none;">
+                    就差一点点了！再完成1个任务就能提现！
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务列表 -->
+        <div class="pdd-card">
+            <div class="pdd-card-header">
+                <span>完成任务领空投</span>
+                <span style="font-size:12px;color:#ffeb3b;">5/5</span>
+            </div>
+            <div class="pdd-card-body" style="padding:10px;">
+                <!-- 任务1 -->
+                <div class="task-item" id="task1Item">
+                    <div class="task-left">
+                        <div class="task-name">发布你的砍一刀链接</div>
+                        <div class="task-reward">+20% 进度</div>
+                    </div>
+                    <button class="task-btn" id="task1Btn" onclick="showTask1Popup()">去完成</button>
+                </div>
+
+                <!-- 任务2 -->
+                <div class="task-item" id="task2Item">
+                    <div class="task-left">
+                        <div class="task-name">帮砍2个好友链接</div>
+                        <div class="task-reward">+20% 进度 <span id="task2Progress">(0/2)</span></div>
+                    </div>
+                    <button class="task-btn" id="task2Btn" onclick="showTask2Popup()">去帮砍</button>
+                </div>
+
+                <!-- 任务3 -->
+                <div class="task-item" id="task3Item">
+                    <div class="task-left">
+                        <div class="task-name">关注推特 @PinduoduoCoin</div>
+                        <div class="task-reward">+20% 进度</div>
+                    </div>
+                    <button class="task-btn" id="task3Btn" onclick="doTask3()">去关注</button>
+                </div>
+
+                <!-- 任务4 -->
+                <div class="task-item" id="task4Item">
+                    <div class="task-left">
+                        <div class="task-name">加入Telegram社群</div>
+                        <div class="task-reward">+20% 进度</div>
+                    </div>
+                    <button class="task-btn" id="task4Btn" onclick="doTask4()">去加入</button>
+                </div>
+
+                <!-- 任务5 -->
+                <div class="task-item" id="task5Item">
+                    <div class="task-left">
+                        <div class="task-name">分享到3个微信群</div>
+                        <div class="task-reward">+20% 进度</div>
+                    </div>
+                    <button class="task-btn" id="task5Btn" onclick="doTask5()">已分享</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 领取区域 -->
+        <div class="claim-section">
+            <div style="font-size:16px;color:#666;">恭喜你获得空投奖励</div>
+            <div class="claim-amount">888,888 $PDD</div>
+            <div class="claim-value">约等于 $99,999.99</div>
+            <button class="claim-btn" id="claimBtn" onclick="claimAirdrop()" disabled>
+                完成任务后领取
+            </button>
+        </div>
+
+        <div style="text-align:center;padding:20px;margin-bottom:80px;">
+            <button onclick="resetAll()" style="padding:10px 20px;font-size:12px;color:#999;background:#f5f5f5;border:1px solid #ddd;border-radius:20px;cursor:pointer;">
+                重置所有任务
+            </button>
+        </div>
+    </div>
+
+    <!-- 浮动红包 -->
+    <div class="float-redpacket" onclick="clickFloatRedpacket()">
+        <div style="font-size:20px;">$</div>
+        <div class="float-redpacket-text">点击领取</div>
+    </div>
+
+    <!-- 底部固定栏 -->
+    <div class="bottom-bar">
+        <div class="bottom-info">
+            <div class="bottom-amount">888,888 $PDD</div>
+            <div class="bottom-tip">完成任务即可领取</div>
+        </div>
+        <button class="bottom-btn" id="bottomClaimBtn" onclick="claimAirdrop()" disabled>领取空投</button>
+    </div>
+
+    <!-- 弹窗1: 通用弹窗 -->
+    <div class="popup-overlay" id="popup1">
+        <div class="popup-box">
+            <div class="popup-header">
+                <button class="popup-close" onclick="fakeClose()">X</button>
+                <div class="popup-title" id="popup1Title">恭喜!</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-text" id="popup1Text">操作成功!</div>
+                <button class="popup-btn" onclick="closePopup1()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗2: 任务1输入弹窗 -->
+    <div class="popup-overlay" id="popup2">
+        <div class="popup-box">
+            <div class="popup-header">
+                <button class="popup-close" onclick="fakeClose()">X</button>
+                <div class="popup-title">发布砍一刀链接</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-text">把你的拼多多砍价链接发布出来，让大家帮你砍一刀!</div>
+                <input type="text" class="input-field" id="myLinkInput" placeholder="粘贴你的拼多多链接...">
+                <button class="popup-btn" onclick="submitLink()">发布链接 领20%进度</button>
+                <div class="popup-tip">已有 128,888 人发布了链接</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗3: 帮砍弹窗 -->
+    <div class="popup-overlay" id="popup3">
+        <div class="popup-box">
+            <div class="popup-header">
+                <button class="popup-close" onclick="fakeClose()">X</button>
+                <div class="popup-title">帮好友砍一刀</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-text">帮2个好友砍一刀，即可获得20%进度!</div>
+                <div class="help-board" id="helpBoard"></div>
+                <button class="popup-btn secondary" onclick="closePopup3()">完成了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗4: 挽留弹窗 -->
+    <div class="popup-overlay" id="popup4">
+        <div class="popup-box">
+            <div class="popup-header">
+                <div class="popup-title">确定要离开吗?</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-highlight">888,888 $PDD</div>
+                <div class="popup-text">你的空投即将失效!<br>现在离开将无法领取!</div>
+                <button class="popup-btn" onclick="closePopup4()">继续领取</button>
+                <button class="popup-btn secondary" onclick="closePopup4()">残忍离开</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗5: 假关闭弹窗 -->
+    <div class="popup-overlay" id="popup5">
+        <div class="popup-box">
+            <div class="popup-header">
+                <div class="popup-title">等等!</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-highlight">再砍一刀!</div>
+                <div class="popup-text">你已经砍到了 99.99%<br>就差0.01%就能提现了!</div>
+                <button class="popup-btn" onclick="closePopup5()">继续砍一刀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗6: 首次进入弹窗 -->
+    <div class="popup-overlay" id="popup6">
+        <div class="popup-box">
+            <div class="popup-header">
+                <button class="popup-close" onclick="fakeClose()">X</button>
+                <div class="popup-title">新人专属福利!</div>
+            </div>
+            <div class="popup-body">
+                <div class="popup-highlight">888,888 $PDD</div>
+                <div class="popup-text">恭喜你获得新人空投资格!<br>完成简单任务即可领取!<br><span style="color:#e53935;">价值 $99,999.99!</span></div>
+                <button class="popup-btn" onclick="closePopup6()">立即领取</button>
+                <div class="popup-tip">仅剩 88 个名额!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 状态
+        let walletConnected = false;
+        let walletAddress = '';
+        let tasks = { t1: false, t2: 0, t3: false, t4: false, t5: false };
+        let fakeCloseCount = 0;
+        
+        // 彩蛋状态
+        let logoClickCount = 0;
+        let redPacketClickCount = 0;
+        let konamiCode = [];
+        const konamiSequence = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65]; // 上上下下左右左右BA
+        let secretTyped = '';
+        let shakeCount = 0;
+        let lastShakeTime = 0;
+
+        // 假链接数据
+        const fakeLinks = [
+            { name: '砍价王者***8', link: 'https://p.pinduoduo.com/aXk7' },
+            { name: '省钱达人***6', link: 'https://p.pinduoduo.com/bYl8' },
+            { name: '剁手党***9', link: 'https://p.pinduoduo.com/cZm9' },
+            { name: '微信用户***2', link: 'https://p.pinduoduo.com/dWn0' },
+            { name: '拼多多铁粉***5', link: 'https://p.pinduoduo.com/eXo1' },
+        ];
+
+        // 初始化
+        window.onload = function() {
+            loadState();
+            updateUI();
+            startRain();
+            startCountdown();
+            renderHelpBoard();
+            initEasterEggs();
+            
+            // 延迟弹出新人弹窗
+            if (!localStorage.getItem('pdd_visited')) {
+                setTimeout(() => {
+                    document.getElementById('popup6').classList.add('show');
+                    triggerRainBurst();
+                }, 1500);
+                localStorage.setItem('pdd_visited', 'true');
+            }
+
+            // 随机弹窗
+            setInterval(() => {
+                if (Math.random() > 0.95 && !document.querySelector('.popup-overlay.show')) {
+                    showRandomPopup();
+                }
+            }, 15000);
+        };
+        
+        // 彩蛋初始化
+        function initEasterEggs() {
+            // 1. Konami秘籍监听
+            document.addEventListener('keydown', function(e) {
+                konamiCode.push(e.keyCode);
+                if (konamiCode.length > 10) konamiCode.shift();
+                if (konamiCode.join(',') === konamiSequence.join(',')) {
+                    triggerKonamiEgg();
+                    konamiCode = [];
+                }
+                
+                // 秘密输入监听
+                secretTyped += e.key.toLowerCase();
+                if (secretTyped.length > 20) secretTyped = secretTyped.slice(-20);
+                checkSecretCodes();
+            });
+            
+            // 2. Logo点击彩蛋
+            document.querySelector('.logo').addEventListener('click', function() {
+                logoClickCount++;
+                if (logoClickCount === 5) {
+                    showPopup1('你发现了!', '连续点击5次!\n\n奖励: +5,000 $PDD\n\n(继续点击看看还有什么...)');
+                    triggerRainBurst();
+                } else if (logoClickCount === 10) {
+                    showPopup1('厉害了!', '连续点击10次!\n\n解锁隐藏皮肤: 黄金红包雨!');
+                    enableGoldenRain();
+                } else if (logoClickCount === 20) {
+                    showPopup1('你是认真的吗?', '连续点击20次...\n\n好吧，送你一个秘密:\n\n其实砍价永远差0.01元');
+                } else if (logoClickCount === 50) {
+                    showPopup1('传说中的砍价王!', '50次点击达成!\n\n你已经超越了99.99%的用户!\n\n称号解锁: 拼多多永久VIP\n(并没有什么用)');
+                    document.querySelector('.logo').style.animation = 'rainbow 0.5s linear infinite, shake 0.1s infinite';
+                } else if (logoClickCount >= 100) {
+                    showPopup1('...', '你点了' + logoClickCount + '次\n\n我服了\n\n你赢了\n\n去休息一下吧');
+                }
+            });
+            
+            // 3. 摇一摇检测（移动端）
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', function(e) {
+                    const acc = e.accelerationIncludingGravity;
+                    if (acc && (Math.abs(acc.x) > 15 || Math.abs(acc.y) > 15 || Math.abs(acc.z) > 15)) {
+                        const now = Date.now();
+                        if (now - lastShakeTime > 1000) {
+                            lastShakeTime = now;
+                            shakeCount++;
+                            triggerShakeEgg();
+                        }
+                    }
+                });
+            }
+            
+            // 4. 双击页面空白处
+            document.body.addEventListener('dblclick', function(e) {
+                if (e.target === document.body || e.target.classList.contains('container')) {
+                    showPopup1('双击彩蛋!', '你发现了双击彩蛋!\n\n+1,000 $PDD\n\n(这个真的没什么用)');
+                    createSpecialEffect(e.clientX, e.clientY);
+                }
+            });
+            
+            // 5. 长按3秒触发
+            let longPressTimer;
+            document.querySelector('.claim-section').addEventListener('mousedown', function() {
+                longPressTimer = setTimeout(() => {
+                    showPopup1('长按彩蛋!', '你长按了3秒!\n\n解锁开发者留言:\n\n"砍一刀能提现是假的\n但快乐是真的"\n\n- 一个被砍了99刀的人');
+                }, 3000);
+            });
+            document.querySelector('.claim-section').addEventListener('mouseup', function() {
+                clearTimeout(longPressTimer);
+            });
+            
+            // 6. 滚动到底部彩蛋
+            let bottomReached = false;
+            window.addEventListener('scroll', function() {
+                if (!bottomReached && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+                    bottomReached = true;
+                    setTimeout(() => {
+                        showPopup1('滚动达人!', '你已经滚动到了页面底部!\n\n这里什么都没有...\n\n但是送你 +500 $PDD\n\n(然并卵)');
+                    }, 500);
+                }
+            });
+        }
+        
+        // 秘密代码检测
+        function checkSecretCodes() {
+            if (secretTyped.includes('iddqd')) {
+                showPopup1('DOOM彩蛋!', '上帝模式已激活!\n\n你现在是无敌的!\n\n(在这个网站上没什么用)');
+                secretTyped = '';
+                document.body.style.filter = 'invert(1)';
+                setTimeout(() => document.body.style.filter = '', 3000);
+            }
+            if (secretTyped.includes('money')) {
+                showPopup1('发财密码!', '你输入了发财密码!\n\n恭喜获得:\n999,999,999 $PDD!\n\n(到账时间: 永远)');
+                secretTyped = '';
+                triggerMoneyRain();
+            }
+            if (secretTyped.includes('pdd')) {
+                showPopup1('拼多多!', '拼多多 拼多多\n拼得多 省得多\n\n这首歌是不是在你脑海里响起了?');
+                secretTyped = '';
+            }
+            if (secretTyped.includes('888')) {
+                showPopup1('发发发!', '恭喜触发888彩蛋!\n\n愿你发发发!\n\n+8,888 $PDD');
+                secretTyped = '';
+                triggerRainBurst();
+            }
+        }
+        
+        // Konami秘籍彩蛋
+        function triggerKonamiEgg() {
+            showPopup1('Konami Code!', '上上下下左右左右BA\n\n经典秘籍触发!\n\n解锁: 无限红包雨模式!');
+            // 疯狂红包雨
+            const interval = setInterval(() => {
+                for(let i = 0; i < 10; i++) {
+                    createRedPacket();
+                    createCoin();
+                }
+            }, 100);
+            setTimeout(() => clearInterval(interval), 5000);
+        }
+        
+        // 摇一摇彩蛋
+        function triggerShakeEgg() {
+            const messages = [
+                { title: '摇一摇!', text: '你摇到了 ' + Math.floor(Math.random() * 1000) + ' $PDD!' },
+                { title: '继续摇!', text: '手机都要被你摇坏了!\n\n+500 $PDD' },
+                { title: '别摇了!', text: '我头晕...\n\n+100 $PDD' },
+                { title: '摇摇乐!', text: '恭喜获得神秘奖品:\n一个赞!' },
+            ];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            showPopup1(msg.title, msg.text);
+            triggerRainBurst();
+        }
+        
+        // 黄金红包雨
+        let goldenRainEnabled = false;
+        function enableGoldenRain() {
+            goldenRainEnabled = true;
+            document.querySelectorAll('.red-packet').forEach(p => {
+                p.style.filter = 'drop-shadow(0 0 20px gold) brightness(1.5)';
+            });
+        }
+        
+        // 金钱雨
+        function triggerMoneyRain() {
+            for(let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const money = document.createElement('div');
+                    money.className = 'red-packet';
+                    money.textContent = ['💵', '💴', '💶', '💷', '💰', '🤑'][Math.floor(Math.random() * 6)];
+                    money.style.left = Math.random() * 100 + 'vw';
+                    money.style.fontSize = '50px';
+                    document.getElementById('rainContainer').appendChild(money);
+                    setTimeout(() => money.remove(), 5000);
+                }, i * 50);
+            }
+        }
+        
+        // 特效
+        function createSpecialEffect(x, y) {
+            for(let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    left: ${x}px;
+                    top: ${y}px;
+                    width: 10px;
+                    height: 10px;
+                    background: hsl(${Math.random() * 360}, 100%, 50%);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 9999;
+                    animation: particleFly 1s forwards;
+                `;
+                document.body.appendChild(particle);
+                const angle = (Math.PI * 2 / 20) * i;
+                const distance = 100 + Math.random() * 50;
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`, opacity: 0 }
+                ], { duration: 1000, fill: 'forwards' });
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        // 页面离开时弹窗
+        window.onbeforeunload = function(e) {
+            return '你的空投即将失效！确定要离开吗？';
+        };
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                // 用户切换标签
+            } else {
+                // 用户回来了，弹个窗
+                if (Math.random() > 0.5) {
+                    setTimeout(() => {
+                        showPopup1('欢迎回来!', '你的 888,888 $PDD 空投还在等你!\n快完成任务领取吧!');
+                    }, 500);
+                }
+            }
+        });
+
+        // 红包雨
+        function startRain() {
+            setInterval(() => {
+                if (Math.random() > 0.3) {
+                    createRedPacket();
+                }
+                if (Math.random() > 0.5) {
+                    createCoin();
+                }
+            }, 300);
+        }
+
+        function createRedPacket() {
+            const container = document.getElementById('rainContainer');
+            const packet = document.createElement('div');
+            packet.className = 'red-packet';
+            packet.innerHTML = ['🧧', '💰', '🎁', '💵', '🤑'][Math.floor(Math.random() * 5)];
+            packet.style.left = Math.random() * 100 + 'vw';
+            packet.style.animationDuration = (3 + Math.random() * 2) + 's';
+            packet.onclick = function() {
+                this.remove();
+                redPacketClickCount++;
+                const amount = Math.floor(Math.random() * 1000 + 100);
+                
+                // 红包点击彩蛋
+                if (redPacketClickCount === 10) {
+                    showPopup1('红包猎人!', '你已经抢了10个红包!\n\n称号解锁: 红包猎人\n\n+' + amount + ' $PDD');
+                } else if (redPacketClickCount === 50) {
+                    showPopup1('红包收割机!', '50个红包!\n\n你的手速太快了!\n\n称号解锁: 红包收割机\n\n+' + (amount * 2) + ' $PDD');
+                } else if (redPacketClickCount === 100) {
+                    showPopup1('红包之神!', '100个红包!!!\n\n你是传说中的红包之神!\n\n称号解锁: 红包之神\n\n秘密: 试试输入"money"');
+                } else if (redPacketClickCount % 25 === 0) {
+                    showPopup1('连击!', redPacketClickCount + '连击!\n\n+' + (amount * 3) + ' $PDD');
+                } else {
+                    showPopup1('恭喜!', '你抢到了 ' + amount + ' $PDD!\n(已自动存入你的账户)\n\n已抢: ' + redPacketClickCount + '个');
+                }
+                
+                if (goldenRainEnabled) {
+                    triggerRainBurst();
+                }
+            };
+            container.appendChild(packet);
+            setTimeout(() => packet.remove(), 5000);
+        }
+
+        function createCoin() {
+            const container = document.getElementById('rainContainer');
+            const coin = document.createElement('div');
+            coin.className = 'coin';
+            coin.style.left = Math.random() * 100 + 'vw';
+            coin.style.animationDuration = (2 + Math.random() * 2) + 's';
+            container.appendChild(coin);
+            setTimeout(() => coin.remove(), 4000);
+        }
+
+        function triggerRainBurst() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createRedPacket();
+                    createCoin();
+                }, i * 50);
+            }
+        }
+
+        // 倒计时
+        let countdownClicks = 0;
+        function startCountdown() {
+            let time = 23 * 3600 + 59 * 60 + 59;
+            setInterval(() => {
+                time--;
+                if (time < 0) time = 24 * 3600 - 1;
+                const h = Math.floor(time / 3600);
+                const m = Math.floor((time % 3600) / 60);
+                const s = time % 60;
+                document.getElementById('countdown').textContent = 
+                    String(h).padStart(2, '0') + ':' + 
+                    String(m).padStart(2, '0') + ':' + 
+                    String(s).padStart(2, '0');
+            }, 1000);
+        }
+        
+        // 点击倒计时彩蛋
+        function clickCountdown() {
+            countdownClicks++;
+            if (countdownClicks === 3) {
+                showPopup1('时间管理大师', '你以为点击就能加速时间吗?\n\n天真!\n\n这个倒计时是假的\n它会永远循环下去');
+            } else if (countdownClicks === 7) {
+                showPopup1('好吧...', '既然你这么执着\n\n告诉你一个秘密:\n\n倒计时结束后...\n\n\n什么都不会发生');
+            } else if (countdownClicks === 10) {
+                // 假装倒计时加速
+                document.getElementById('countdown').textContent = '00:00:01';
+                setTimeout(() => {
+                    document.getElementById('countdown').textContent = '00:00:00';
+                    setTimeout(() => {
+                        showPopup1('恭喜!时间到了!', '...\n\n开玩笑的\n\n活动已延期999天!\n\n感谢你的支持!');
+                        document.getElementById('countdown').textContent = '23:59:59';
+                    }, 1000);
+                }, 1000);
+            }
+        }
+        
+        // 点击进度条彩蛋
+        let progressClicks = 0;
+        function clickProgress() {
+            progressClicks++;
+            const bar = document.getElementById('progressBar');
+            const text = document.getElementById('progressText');
+            
+            if (progressClicks <= 5) {
+                // 假装进度增加
+                const fakePercent = Math.min(99.99, parseFloat(text.textContent) + Math.random() * 0.01);
+                bar.style.width = fakePercent + '%';
+                text.textContent = fakePercent.toFixed(2) + '%';
+                
+                if (progressClicks === 5) {
+                    showPopup1('就差一点了!', '进度: 99.99%\n\n就差 0.01% 了!\n\n再点一下!\n\n(骗你的)');
+                }
+            } else if (progressClicks === 6) {
+                // 假装成功
+                bar.style.width = '100%';
+                text.textContent = '100%';
+                bar.style.background = 'linear-gradient(90deg, #4caf50, #8bc34a)';
+                
+                showPopup1('恭喜!!!', '你成功了!!!\n\n进度达到100%!!!\n\n...\n\n等等，系统检测到异常...');
+                
+                setTimeout(() => {
+                    showPopup1('系统提示', '检测到作弊行为\n\n进度已重置\n\n请通过正规途径完成任务\n\n(开玩笑的啦)');
+                    updateUI(); // 恢复真实进度
+                }, 3000);
+            } else if (progressClicks === 10) {
+                showPopup1('进度条杀手', '你已经点击进度条10次了\n\n进度条表示很受伤\n\n它决定送你一个称号:\n\n"永远差0.01%的人"');
+            } else if (progressClicks >= 20) {
+                // 彩虹进度条
+                bar.style.background = 'linear-gradient(90deg, red, orange, yellow, green, blue, purple)';
+                bar.style.backgroundSize = '200% 100%';
+                bar.style.animation = 'progressAnim 0.5s linear infinite';
+                showPopup1('彩虹模式!', '你解锁了彩虹进度条!\n\n虽然很好看\n\n但是并没有什么用');
+            }
+        }
+
+        // 显示钱包选项
+        function showWalletOptions() {
+            const options = document.getElementById('walletOptions');
+            const btn = document.getElementById('connectBtn');
+            if (options.style.display === 'none') {
+                options.style.display = 'block';
+                btn.textContent = '选择你的钱包';
+            } else {
+                options.style.display = 'none';
+                btn.textContent = '立即连接钱包';
+            }
+        }
+
+        // 连接钱包
+        async function connectWallet(type) {
+            let provider = null;
+            let walletName = '';
+
+            console.log('尝试连接钱包类型:', type);
+            console.log('window.okxwallet:', typeof window.okxwallet);
+            console.log('window.ethereum:', typeof window.ethereum);
+
+            if (type === 'okx') {
+                // OKX钱包检测
+                if (window.okxwallet) {
+                    provider = window.okxwallet;
+                    walletName = 'OKX Wallet';
+                } else if (window.okxwallet && window.okxwallet.ethereum) {
+                    provider = window.okxwallet.ethereum;
+                    walletName = 'OKX Wallet';
+                } else if (window.ethereum && window.ethereum.isOkxWallet) {
+                    provider = window.ethereum;
+                    walletName = 'OKX Wallet';
+                } else if (window.ethereum && window.ethereum.providers) {
+                    const okx = window.ethereum.providers.find(p => p.isOkxWallet);
+                    if (okx) {
+                        provider = okx;
+                        walletName = 'OKX Wallet';
+                    }
+                }
+                
+                if (!provider) {
+                    showPopup1('未检测到OKX钱包', '请确保已安装OKX钱包插件并刷新页面\n\n下载地址:\nhttps://www.okx.com/web3\n\n提示: 安装后需要刷新页面');
+                    return;
+                }
+            } else if (type === 'metamask') {
+                // MetaMask检测
+                if (window.ethereum && window.ethereum.isMetaMask) {
+                    provider = window.ethereum;
+                    walletName = 'MetaMask';
+                } else if (window.ethereum && window.ethereum.providers) {
+                    const mm = window.ethereum.providers.find(p => p.isMetaMask);
+                    if (mm) {
+                        provider = mm;
+                        walletName = 'MetaMask';
+                    }
+                }
+                
+                if (!provider) {
+                    showPopup1('未检测到MetaMask', '请确保已安装MetaMask插件并刷新页面\n\n下载地址:\nhttps://metamask.io');
+                    return;
+                }
+            } else {
+                // 使用任何可用的钱包
+                if (window.okxwallet) {
+                    provider = window.okxwallet;
+                    walletName = 'OKX Wallet';
+                } else if (window.ethereum) {
+                    provider = window.ethereum;
+                    walletName = window.ethereum.isMetaMask ? 'MetaMask' : 'Browser Wallet';
+                }
+                
+                if (!provider) {
+                    showPopup1('未检测到钱包', '请安装钱包插件!\n\n推荐:\n- OKX Wallet: okx.com/web3\n- MetaMask: metamask.io\n\n安装后刷新页面');
+                    return;
+                }
+            }
+
+            try {
+                showPopup1('连接中...', '请在钱包中确认连接请求...');
+
+                // 请求连接
+                const accounts = await provider.request({
+                    method: 'eth_requestAccounts'
+                });
+
+                if (!accounts || accounts.length === 0) {
+                    showPopup1('连接失败', '请在钱包中授权连接');
+                    return;
+                }
+
+                // 切换到BSC
+                try {
+                    await provider.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: '0x38' }]
+                    });
+                } catch (switchError) {
+                    if (switchError.code === 4902 || switchError.code === -32603) {
+                        try {
+                            await provider.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: '0x38',
+                                    chainName: 'BNB Smart Chain',
+                                    nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+                                    rpcUrls: ['https://bsc-dataseed.binance.org/'],
+                                    blockExplorerUrls: ['https://bscscan.com/']
+                                }]
+                            });
+                        } catch (addError) {
+                            console.log('添加BSC网络失败，继续连接');
+                        }
+                    }
+                }
+
+                walletAddress = accounts[0];
+                walletConnected = true;
+                
+                // 隐藏选项
+                document.getElementById('walletOptions').style.display = 'none';
+                document.getElementById('connectBtn').style.display = 'none';
+                
+                saveState();
+                updateUI();
+
+                closePopup1();
+                setTimeout(() => {
+                    showPopup1('连接成功!', walletName + ' 已连接!\n\n' + walletAddress.slice(0,8) + '...' + walletAddress.slice(-6) + '\n\n现在完成任务领取空投!');
+                    triggerRainBurst();
+                }, 300);
+
+            } catch (error) {
+                console.error('连接错误:', error);
+                showPopup1('连接失败', '请确保钱包已解锁并授权\n\n错误: ' + (error.message || error.toString() || '未知错误'));
+            }
+        }
+
+        // 任务1
+        function showTask1Popup() {
+            document.getElementById('popup2').classList.add('show');
+        }
+
+        function submitLink() {
+            const link = document.getElementById('myLinkInput').value.trim();
+            if (!link) {
+                alert('请输入链接!');
+                return;
+            }
+            tasks.t1 = true;
+            saveState();
+            updateUI();
+            document.getElementById('popup2').classList.remove('show');
+            showPopup1('发布成功!', '你的链接已发布!\n已有 ' + (Math.floor(Math.random() * 500) + 100) + ' 人帮你砍了一刀!');
+            triggerRainBurst();
+        }
+
+        // 任务2
+        function showTask2Popup() {
+            document.getElementById('popup3').classList.add('show');
+        }
+
+        function renderHelpBoard() {
+            const board = document.getElementById('helpBoard');
+            let html = '';
+            fakeLinks.forEach((item, i) => {
+                const done = localStorage.getItem('helped_' + i) === 'true';
+                html += `
+                    <div class="help-item">
+                        <span style="flex:1;">${item.name}</span>
+                        <button class="task-btn" style="padding:6px 12px;font-size:12px;" 
+                            onclick="helpCut(${i})" ${done ? 'disabled' : ''}>
+                            ${done ? '已帮砍' : '帮砍'}
+                        </button>
+                    </div>
+                `;
+            });
+            board.innerHTML = html;
+        }
+
+        function helpCut(index) {
+            if (tasks.t2 >= 2) return;
+            localStorage.setItem('helped_' + index, 'true');
+            tasks.t2++;
+            saveState();
+            updateUI();
+            renderHelpBoard();
+            
+            const msgs = [
+                '成功帮好友砍掉 0.01 元!',
+                '砍掉了 0.001 元! 好友感激不尽!',
+                '砍掉 0.0001 元! 友谊万岁!'
+            ];
+            showPopup1('帮砍成功!', msgs[Math.floor(Math.random() * msgs.length)] + '\n\n帮砍进度: ' + tasks.t2 + '/2');
+            
+            if (tasks.t2 >= 2) {
+                setTimeout(() => {
+                    document.getElementById('popup3').classList.remove('show');
+                }, 1000);
+            }
+        }
+
+        // 任务3
+        function doTask3() {
+            window.open('https://twitter.com', '_blank');
+            setTimeout(() => {
+                tasks.t3 = true;
+                saveState();
+                updateUI();
+                showPopup1('关注成功!', '感谢关注!\n记得开启通知获取最新空投!');
+            }, 2000);
+        }
+
+        // 任务4
+        function doTask4() {
+            window.open('https://t.me', '_blank');
+            setTimeout(() => {
+                tasks.t4 = true;
+                saveState();
+                updateUI();
+                showPopup1('加入成功!', '欢迎加入砍友大家庭!\n群里已有 108,888 名砍友!');
+            }, 2000);
+        }
+
+        // 任务5
+        function doTask5() {
+            tasks.t5 = true;
+            saveState();
+            updateUI();
+            showPopup1('分享成功!', '好东西要分享!\n你的好友会感谢你的!\n\n(其实我们不知道你有没有分享)');
+        }
+
+        // 领取空投
+        function claimAirdrop() {
+            if (!walletConnected) {
+                showPopup1('请先连接钱包', '连接钱包后才能领取空投!');
+                return;
+            }
+            
+            const completed = getCompletedCount();
+            if (completed < 5) {
+                showPopup1('任务未完成', '请先完成所有任务!\n\n当前进度: ' + completed + '/5');
+                return;
+            }
+
+            showPopup1('处理中...', '正在提交交易...\n请稍候...');
+            
+            setTimeout(() => {
+                closePopup1();
+                triggerRainBurst();
+                setTimeout(() => {
+                    showPopup1('领取成功!', '恭喜你成功领取\n\n888,888 $PDD!\n\n代币将在24小时内\n发放到你的钱包:\n\n' + walletAddress.slice(0,10) + '...' + walletAddress.slice(-6));
+                    
+                    document.getElementById('claimBtn').disabled = true;
+                    document.getElementById('claimBtn').textContent = '已领取';
+                    document.getElementById('bottomClaimBtn').disabled = true;
+                    document.getElementById('bottomClaimBtn').textContent = '已领取';
+                }, 500);
+            }, 3000);
+        }
+
+        // 点击浮动红包
+        function clickFloatRedpacket() {
+            showPopup1('恭喜!', '你获得了额外奖励!\n\n+1,000 $PDD\n\n(已自动加入你的空投奖励)');
+            triggerRainBurst();
+        }
+
+        // 假关闭按钮
+        function fakeClose() {
+            fakeCloseCount++;
+            if (fakeCloseCount <= 2) {
+                document.getElementById('popup5').classList.add('show');
+            } else {
+                // 第三次让他关
+                closeAllPopups();
+            }
+        }
+
+        // 随机弹窗
+        function showRandomPopup() {
+            const msgs = [
+                { title: '好友助力成功!', text: '你的好友 138****8888\n帮你砍了一刀!\n\n砍掉了 0.001 元!' },
+                { title: '限时福利!', text: '现在完成任务\n额外获得 10,000 $PDD!\n\n仅剩 ' + Math.floor(Math.random() * 50 + 10) + ' 个名额!' },
+                { title: '恭喜!', text: '你被选中获得\n神秘空投加成!\n\n奖励 x2!' },
+            ];
+            const msg = msgs[Math.floor(Math.random() * msgs.length)];
+            showPopup1(msg.title, msg.text);
+            triggerRainBurst();
+        }
+
+        // 弹窗控制
+        function showPopup1(title, text) {
+            document.getElementById('popup1Title').textContent = title;
+            document.getElementById('popup1Text').textContent = text;
+            document.getElementById('popup1').classList.add('show');
+        }
+
+        function closePopup1() { document.getElementById('popup1').classList.remove('show'); }
+        function closePopup3() { document.getElementById('popup3').classList.remove('show'); }
+        function closePopup4() { document.getElementById('popup4').classList.remove('show'); }
+        function closePopup5() { document.getElementById('popup5').classList.remove('show'); }
+        function closePopup6() { document.getElementById('popup6').classList.remove('show'); triggerRainBurst(); }
+        
+        function closeAllPopups() {
+            document.querySelectorAll('.popup-overlay').forEach(p => p.classList.remove('show'));
+        }
+
+        // 更新UI
+        function updateUI() {
+            // 钱包
+            if (walletConnected) {
+                document.getElementById('connectBtn').style.display = 'none';
+                document.getElementById('walletOptions').style.display = 'none';
+                document.getElementById('walletInfo').classList.add('show');
+                document.getElementById('walletAddress').textContent = walletAddress;
+            }
+
+            // 任务状态
+            const completed = getCompletedCount();
+            const percent = completed * 20;
+
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = percent + '%';
+
+            // 任务1
+            if (tasks.t1) {
+                document.getElementById('task1Item').classList.add('completed');
+                document.getElementById('task1Btn').textContent = '已完成';
+                document.getElementById('task1Btn').classList.add('done');
+                document.getElementById('task1Btn').disabled = true;
+            }
+
+            // 任务2
+            document.getElementById('task2Progress').textContent = '(' + tasks.t2 + '/2)';
+            if (tasks.t2 >= 2) {
+                document.getElementById('task2Item').classList.add('completed');
+                document.getElementById('task2Btn').textContent = '已完成';
+                document.getElementById('task2Btn').classList.add('done');
+                document.getElementById('task2Btn').disabled = true;
+            }
+
+            // 任务3
+            if (tasks.t3) {
+                document.getElementById('task3Item').classList.add('completed');
+                document.getElementById('task3Btn').textContent = '已完成';
+                document.getElementById('task3Btn').classList.add('done');
+                document.getElementById('task3Btn').disabled = true;
+            }
+
+            // 任务4
+            if (tasks.t4) {
+                document.getElementById('task4Item').classList.add('completed');
+                document.getElementById('task4Btn').textContent = '已完成';
+                document.getElementById('task4Btn').classList.add('done');
+                document.getElementById('task4Btn').disabled = true;
+            }
+
+            // 任务5
+            if (tasks.t5) {
+                document.getElementById('task5Item').classList.add('completed');
+                document.getElementById('task5Btn').textContent = '已完成';
+                document.getElementById('task5Btn').classList.add('done');
+                document.getElementById('task5Btn').disabled = true;
+            }
+
+            // 提示文字
+            if (completed >= 3 && completed < 5) {
+                document.getElementById('almostText').style.display = 'block';
+            } else {
+                document.getElementById('almostText').style.display = 'none';
+            }
+
+            // 领取按钮
+            if (completed >= 5 && walletConnected) {
+                document.getElementById('claimBtn').disabled = false;
+                document.getElementById('claimBtn').textContent = '立即领取';
+                document.getElementById('bottomClaimBtn').disabled = false;
+                document.getElementById('bottomClaimBtn').textContent = '立即领取';
+            } else if (completed >= 5) {
+                document.getElementById('claimBtn').textContent = '请先连接钱包';
+                document.getElementById('bottomClaimBtn').textContent = '请先连接钱包';
+            } else {
+                document.getElementById('claimBtn').textContent = '完成任务后领取 (' + completed + '/5)';
+                document.getElementById('bottomClaimBtn').textContent = completed + '/5 任务';
+            }
+        }
+
+        function getCompletedCount() {
+            let count = 0;
+            if (tasks.t1) count++;
+            if (tasks.t2 >= 2) count++;
+            if (tasks.t3) count++;
+            if (tasks.t4) count++;
+            if (tasks.t5) count++;
+            return count;
+        }
+
+        // 状态保存
+        function saveState() {
+            localStorage.setItem('pdd_tasks', JSON.stringify(tasks));
+            localStorage.setItem('pdd_wallet', walletAddress);
+            localStorage.setItem('pdd_connected', walletConnected);
+        }
+        
+        // 重置所有任务
+        function resetAll() {
+            if (confirm('确定要重置所有任务吗？')) {
+                // 清除任务状态
+                tasks = { t1: false, t2: 0, t3: false, t4: false, t5: false };
+                
+                // 清除帮砍记录
+                for (let i = 0; i < 10; i++) {
+                    localStorage.removeItem('helped_' + i);
+                }
+                
+                // 清除其他状态
+                localStorage.removeItem('pdd_tasks');
+                localStorage.removeItem('pdd_visited');
+                
+                // 重置彩蛋计数
+                logoClickCount = 0;
+                redPacketClickCount = 0;
+                countdownClicks = 0;
+                progressClicks = 0;
+                fakeCloseCount = 0;
+                
+                // 刷新页面
+                location.reload();
+            }
+        }
+
+        function loadState() {
+            const savedTasks = localStorage.getItem('pdd_tasks');
+            if (savedTasks) tasks = JSON.parse(savedTasks);
+            
+            walletAddress = localStorage.getItem('pdd_wallet') || '';
+            walletConnected = localStorage.getItem('pdd_connected') === 'true';
+
+            // 尝试自动重连钱包
+            if (walletConnected && walletAddress) {
+                const provider = window.okxwallet || window.ethereum;
+                if (provider) {
+                    provider.request({ method: 'eth_accounts' }).then(accounts => {
+                        if (accounts && accounts.length > 0 && accounts[0].toLowerCase() === walletAddress.toLowerCase()) {
+                            walletConnected = true;
+                            walletAddress = accounts[0];
+                            document.getElementById('walletOptions').style.display = 'none';
+                            document.getElementById('connectBtn').style.display = 'none';
+                            updateUI();
+                        } else {
+                            walletConnected = false;
+                            updateUI();
+                        }
+                    }).catch(() => {
+                        walletConnected = false;
+                        updateUI();
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
